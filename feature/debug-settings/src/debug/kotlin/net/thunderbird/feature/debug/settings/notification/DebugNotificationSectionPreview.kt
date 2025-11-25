@@ -12,6 +12,8 @@ import app.k9mail.core.ui.compose.designsystem.PreviewWithThemeLightDark
 import app.k9mail.core.ui.compose.theme2.MainTheme
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import net.thunderbird.feature.mail.account.api.BaseAccount
 import net.thunderbird.feature.notification.api.content.MailNotification
@@ -22,13 +24,13 @@ import net.thunderbird.feature.notification.api.content.MailNotification
 private fun DebugNotificationSectionPreview() {
     PreviewWithThemeLightDark {
         val accounts = remember {
-            List(size = 10) {
+            PersistentList(size = 10) {
                 object : BaseAccount {
                     override val uuid: String = Uuid.random().toString()
                     override val name: String? = "Account $it"
                     override val email: String = "account-$it@mail.com"
                 }
-            }.toPersistentList()
+            }
         }
         var state by remember {
             mutableStateOf(
@@ -52,13 +54,13 @@ private fun DebugNotificationSectionPreview() {
 private fun PreviewSingleMailNotification() {
     PreviewWithThemeLightDark {
         val accounts = remember {
-            List(size = 10) {
+            PersistentList(size = 10) {
                 object : BaseAccount {
                     override val uuid: String = Uuid.random().toString()
                     override val name: String? = "Account $it"
                     override val email: String = "account-$it@mail.com"
                 }
-            }.toPersistentList()
+            }
         }
         var state by remember {
             mutableStateOf(
@@ -75,4 +77,12 @@ private fun PreviewSingleMailNotification() {
             onAccountSelect = { state = state.copy(selectedAccount = it) },
         )
     }
+}
+
+private fun <E> PersistentList(size: Int, producer: (Int) -> E): PersistentList<E> {
+    val builder = persistentListOf<E>().builder()
+    repeat(times = size) { index ->
+        builder.add(producer(index))
+    }
+    return builder.build()
 }

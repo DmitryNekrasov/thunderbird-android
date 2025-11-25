@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,7 +57,7 @@ class InAppNotificationHostStateHolder(private val enabled: ImmutableSet<Display
 
         return if (!current.bannerInlineVisuals.containsAll(new)) {
             current.copy(
-                bannerInlineVisuals = (current.bannerInlineVisuals + new).toPersistentSet(),
+                bannerInlineVisuals = current.bannerInlineVisuals.addingAll(new)
             )
         } else {
             current
@@ -112,7 +113,7 @@ class InAppNotificationHostStateHolder(private val enabled: ImmutableSet<Display
                     current.bannerGlobalVisual
                 },
                 bannerInlineVisuals = (visual as? BannerInlineVisual)?.let { bannerInlineVisual ->
-                    (current.bannerInlineVisuals - bannerInlineVisual).toPersistentSet()
+                    current.bannerInlineVisuals.removing(bannerInlineVisual)
                 } ?: current.bannerInlineVisuals,
                 snackbarVisual = visual.nullIfDifferent(otherwise = current.snackbarVisual),
             )
@@ -132,7 +133,7 @@ class InAppNotificationHostStateHolder(private val enabled: ImmutableSet<Display
 
     private data class InAppNotificationHostStateImpl(
         override val bannerGlobalVisual: BannerGlobalVisual? = null,
-        override val bannerInlineVisuals: ImmutableSet<BannerInlineVisual> = persistentSetOf(),
+        override val bannerInlineVisuals: PersistentSet<BannerInlineVisual> = persistentSetOf(),
         override val snackbarVisual: SnackbarVisual? = null,
     ) : InAppNotificationHostState
 

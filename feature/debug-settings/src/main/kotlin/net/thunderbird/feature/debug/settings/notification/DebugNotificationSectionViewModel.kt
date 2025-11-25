@@ -45,21 +45,21 @@ internal class DebugNotificationSectionViewModel(
             val accounts = accountManager.getAccounts()
             withContext(mainDispatcher) {
                 updateState {
-                    val systemNotificationTypes = buildList {
-                        add(AuthenticationErrorNotification::class)
-                        add(CertificateErrorNotification::class)
-                        add(FailedToCreateNotification::class)
-                        add(MailNotification.Fetching::class)
-                        add(MailNotification.NewMailSingleMail::class)
-                        add(MailNotification.NewMailSummaryMail::class)
-                        add(MailNotification.SendFailed::class)
-                        add(MailNotification.Sending::class)
-                        add(PushServiceNotification.AlarmPermissionMissing::class)
-                        add(PushServiceNotification.Initializing::class)
-                        add(PushServiceNotification.Listening::class)
-                        add(PushServiceNotification.WaitBackgroundSync::class)
-                        add(PushServiceNotification.WaitNetwork::class)
-                    }.toPersistentList()
+                    val systemNotificationTypes = persistentListOf(
+                        AuthenticationErrorNotification::class,
+                        CertificateErrorNotification::class,
+                        FailedToCreateNotification::class,
+                        MailNotification.Fetching::class,
+                        MailNotification.NewMailSingleMail::class,
+                        MailNotification.NewMailSummaryMail::class,
+                        MailNotification.SendFailed::class,
+                        MailNotification.Sending::class,
+                        PushServiceNotification.AlarmPermissionMissing::class,
+                        PushServiceNotification.Initializing::class,
+                        PushServiceNotification.Listening::class,
+                        PushServiceNotification.WaitBackgroundSync::class,
+                        PushServiceNotification.WaitNetwork::class,
+                    )
 
                     val inAppNotificationTypes = buildList {
                         add(AuthenticationErrorNotification::class)
@@ -285,7 +285,7 @@ internal class DebugNotificationSectionViewModel(
     )
 
     private operator fun ImmutableList<String>.plus(other: String): ImmutableList<String> =
-        (this.toMutableList() + other).toPersistentList()
+        toPersistentList().adding(other)
 }
 
 internal val KClass<out Notification>.realName: String
